@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark">
+  <title>今天吃什么（自定义版）</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#101a33cc;
+      --card2:#0f1730cc;
+      --text:#eaf0ff;
+      --muted:#a9b4d0;
+      --primary:#7c5cff;
+      --primary2:#35d2ff;
+      --danger:#ff4d6d;
+      --ok:#35d07f;
+      --warn:#ffb020;
+      --border:rgba(255,255,255,.12);
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+      --radius:18px;
+      --radius2:14px;
+      --blur: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    @media (prefers-color-scheme: light){
+      :root{
+        --bg:#f6f8ff;
+        --card:#ffffffcc;
+        --card2:#ffffffcc;
+        --text:#0c1020;
+        --muted:#4a5675;
+        --border:rgba(0,0,0,.10);
+        --shadow: 0 18px 50px rgba(16,24,40,.12);
+      }
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 15%, rgba(124,92,255,.35), transparent 55%),
+        radial-gradient(1000px 600px at 80% 20%, rgba(53,210,255,.25), transparent 55%),
+        radial-gradient(900px 700px at 70% 90%, rgba(53,208,127,.18), transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg));
+      overflow-x:hidden;
+    }
+    a{color:inherit}
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 22px 16px 90px;
+    }
+    header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:16px;
+    }
+    .brand{
+      display:flex;flex-direction:column;gap:6px;
+    }
+    .brand h1{
+      margin:0;
+      font-size: 22px;
+      letter-spacing:.3px;
+      line-height:1.15;
+    }
+    .brand p{
+      margin:0;
+      font-size:13px;
+      color:var(--muted);
+    }
+    .top-actions{
+      display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;
+    }
+    .btn{
+      appearance:none;
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 650;
+      font-size: 13px;
+      cursor:pointer;
+      transition: transform .08s ease, background .2s ease, border-color .2s ease, opacity .2s ease;
+      box-shadow: 0 10px 24px rgba(0,0,0,.12);
+      display:inline-flex;align-items:center;gap:8px;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px); border-color: rgba(255,255,255,.22);}
+    .btn:active{transform: translateY(0px); opacity:.92}
+    .btn.primary{
+      border-color: rgba(124,92,255,.55);
+      background: linear-gradient(180deg, rgba(124,92,255,.55), rgba(124,92,255,.18));
+    }
+    .btn.good{
+      border-color: rgba(53,208,127,.55);
+      background: linear-gradient(180deg, rgba(53,208,127,.48), rgba(53,208,127,.14));
+    }
+    .btn.danger{
+      border-color: rgba(255,77,109,.6);
+      background: linear-gradient(180deg, rgba(255,77,109,.55), rgba(255,77,109,.15));
+    }
+    .btn.ghost{
+      background: transparent;
+      box-shadow:none;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr; }
+      .top-actions{justify-content:flex-start}
+    }
+    .card{
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(var(--blur));
+      -webkit-backdrop-filter: blur(var(--blur));
+      overflow:hidden;
+      position:relative;
+    }
+    .card .hd{
+      padding: 14px 14px 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), transparent);
+    }
+    .card .hd h2{
+      margin:0;
+      font-size: 15px;
+      letter-spacing:.2px;
+    }
+    .card .bd{ padding: 14px; }
+
+    .result{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .hero{
+      padding: 14px;
+      border-radius: var(--radius2);
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+      position:relative;
+      overflow:hidden;
+    }
+    .hero:before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(600px 250px at 20% 0%, rgba(124,92,255,.20), transparent 65%),
+        radial-gradient(600px 250px at 80% 0%, rgba(53,210,255,.16), transparent 65%);
+      pointer-events:none;
+    }
+    .hero > *{position:relative; z-index:1}
+    .pick-title{
+      font-size: 28px;
+      margin: 0 0 6px;
+      letter-spacing:.2px;
+      line-height:1.15;
+      word-break:break-word;
+    }
+    .pick-meta{
+      display:flex; flex-wrap:wrap; gap:8px;
+      margin-top:10px;
+      color: var(--muted);
+      font-size: 13px;
+      align-items:center;
+    }
+    .tag{
+      display:inline-flex; align-items:center; gap:6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .tag small{color:var(--muted); font-weight:700}
+    .tag .dot{
+      width:8px;height:8px;border-radius:99px;background:var(--primary2); display:inline-block;
+      box-shadow: 0 0 0 3px rgba(53,210,255,.12);
+    }
+    .tag.price .dot{background: var(--warn); box-shadow: 0 0 0 3px rgba(255,176,32,.14);}
+    .tag.meal .dot{background: var(--ok); box-shadow: 0 0 0 3px rgba(53,208,127,.14);}
+    .tag.spice .dot{background: var(--danger); box-shadow: 0 0 0 3px rgba(255,77,109,.14);}
+    .tag.time .dot{background: var(--primary); box-shadow: 0 0 0 3px rgba(124,92,255,.14);}
+
+    .hero-actions{
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-top: 12px;
+    }
+
+    .filters{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width: 520px){
+      .filters{grid-template-columns:1fr;}
+    }
+    .field label{
+      display:flex; justify-content:space-between; gap:10px; align-items:flex-end;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 650;
+    }
+    select, input[type="text"], input[type="number"]{
+      width:100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      outline:none;
+    }
+    @media (prefers-color-scheme: light){
+      select, input[type="text"], input[type="number"]{ background: rgba(255,255,255,.85); }
+    }
+    input::placeholder{color: rgba(160,175,210,.9)}
+    .mini{
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height:1.5;
+    }
+
+    .list{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .item{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px;
+      border-radius: var(--radius2);
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    }
+    .item .left{min-width:0}
+    .item .name{
+      font-weight: 800;
+      margin: 0 0 6px;
+      line-height:1.2;
+      word-break:break-word;
+    }
+    .item .sub{
+      margin:0;
+      color: var(--muted);
+      font-size: 12px;
+      display:flex; flex-wrap:wrap; gap:8px;
+      align-items:center;
+    }
+    .pill{
+      padding: 4px 8px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      white-space:nowrap;
+    }
+    .item .right{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    .iconbtn{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight: 750;
+      font-size: 12px;
+      box-shadow: 0 10px 20px rgba(0,0,0,.08);
+      transition: transform .08s ease, opacity .2s ease;
+      user-select:none;
+    }
+    .iconbtn:hover{transform: translateY(-1px)}
+    .iconbtn:active{transform: translateY(0); opacity:.92}
+    .iconbtn.star{border-color: rgba(255,176,32,.55)}
+    .iconbtn.edit{border-color: rgba(53,210,255,.45)}
+    .iconbtn.del{border-color: rgba(255,77,109,.55)}
+    .split{
+      height:1px; background: var(--border); margin: 12px 0;
+    }
+
+    .modal-backdrop{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal{
+      width:min(720px, 100%);
+      border-radius: 18px;
+      border:1px solid var(--border);
+      background: var(--card2);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(var(--blur));
+      -webkit-backdrop-filter: blur(var(--blur));
+      overflow:hidden;
+    }
+    .modal .mhd{
+      padding: 14px 14px 10px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      border-bottom:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), transparent);
+    }
+    .modal .mhd h3{margin:0; font-size:15px}
+    .modal .mbd{padding:14px}
+    .form{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .form .full{grid-column: 1 / -1;}
+    textarea{
+      width:100%;
+      min-height: 120px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      outline:none;
+      resize: vertical;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height:1.4;
+    }
+    @media (prefers-color-scheme: light){
+      textarea{ background: rgba(255,255,255,.85); }
+    }
+    .notice{
+      padding: 10px 12px;
+      border-radius: 14px;
+      border:1px dashed rgba(255,255,255,.22);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom: 30px; /* 稍微往上提一点 */
+      transform: translateX(-50%);
+      
+      /* 修改了这里：改成纯白背景，纯黑文字，对比度最高 */
+      background: #ffffff; 
+      color: #000000;
+      
+      /* 修改了这里：去掉了边框，加深了阴影 */
+      border: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      
+      padding: 12px 20px; /* 加大内边距 */
+      border-radius: 999px;
+      display:none;
+      z-index: 80;
+      
+      /* 修改了这里：加粗，加大字号 */
+      font-weight: 800;
+      font-size: 16px; 
+      
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      max-width: calc(100% - 40px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+
+    .watermark{
+      position:fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 5;
+      font-size: 12px;
+      letter-spacing:.6px;
+      color: rgba(255,255,255,.45);
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.10);
+      padding: 6px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      user-select:none;
+      pointer-events:none;
+    }
+    @media (prefers-color-scheme: light){
+      .watermark{
+        color: rgba(12,16,32,.45);
+        border-color: rgba(12,16,32,.14);
+        background: rgba(255,255,255,.55);
+      }
+    }
+
+    .kbd{
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>今天吃什么</h1>
+        <p>档口可导入：随机推荐 + 筛选 + 菜单维护 + 收藏 + 历史 + JSON导入导出</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost" id="btnOpenImport" title="导入/导出菜单">导入/导出</button>
+        <button class="btn ghost" id="btnOpenManage" title="新增/编辑菜单">管理菜单</button>
+        <button class="btn primary" id="btnPick" title="随机推荐（快捷键：R）">来一个</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="hd">
+          <h2>今日推荐</h2>
+          <div class="kbd">快捷键：<b>R</b>重抽 / <b>F</b>收藏</div>
+        </div>
+        <div class="bd result">
+          <div class="hero">
+            <h3 class="pick-title" id="pickTitle">点「来一个」开始</h3>
+            <div class="pick-meta" id="pickMeta"></div>
+            <div class="hero-actions">
+              <button class="btn primary" id="btnRePick">重抽</button>
+              <button class="btn good" id="btnFavCurrent">收藏这道</button>
+              <button class="btn" id="btnCopy">复制结果</button>
+            </div>
+            <div class="mini" id="pickHint"></div>
+          </div>
+
+          <div class="card" style="box-shadow:none; border-radius: var(--radius2);">
+            <div class="hd">
+              <h2>筛选条件</h2>
+              <button class="btn ghost" id="btnResetFilters" title="清空筛选">重置</button>
+            </div>
+            <div class="bd">
+              <div class="filters">
+                <div class="field">
+                  <label>餐型 <span class="kbd">breakfast / lunch / dinner / snack</span></label>
+                  <select id="fMeal">
+                    <option value="">全部</option>
+                    <option value="breakfast">早餐</option>
+                    <option value="lunch">午餐</option>
+                    <option value="dinner">晚餐</option>
+                    <option value="snack">加餐/宵夜</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>口味</label>
+                  <select id="fTaste">
+                    <option value="">全部</option>
+                    <option value="spicy">辣</option>
+                    <option value="not_spicy">不辣</option>
+                    <option value="sweet">甜</option>
+                    <option value="salty">咸香</option>
+                    <option value="sour">酸</option>
+                    <option value="light">清淡</option>
+                    <option value="bitter">苦/咖啡</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>价位</label>
+                  <select id="fPrice">
+                    <option value="">全部</option>
+                    <option value="budget">实惠</option>
+                    <option value="mid">中等</option>
+                    <option value="premium">加点预算</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>关键词（菜名/备注）</label>
+                  <input id="fKeyword" type="text" placeholder="例如：米粉/不吃香菜/牛肉" />
+                </div>
+                <div class="field full">
+                  <label>只看收藏</label>
+                  <select id="fOnlyFav">
+                    <option value="0">否</option>
+                    <option value="1">是</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mini" id="filterStats"></div>
+            </div>
+          </div>
+
+          <div class="card" style="box-shadow:none; border-radius: var(--radius2);">
+            <div class="hd">
+              <h2>历史记录（最近10次）</h2>
+              <button class="btn ghost" id="btnClearHistory">清空</button>
+            </div>
+            <div class="bd">
+              <div class="list" id="historyList"></div>
+              <div class="mini" id="historyEmpty">暂无记录</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div class="hd">
+          <h2>菜单列表</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="btn ghost" id="btnQuickAdd">快速新增</button>
+            <button class="btn ghost" id="btnSeed">恢复默认菜单</button>
+          </div>
+        </div>
+        <div class="bd">
+          <div class="list" id="menuList"></div>
+          <div class="mini" id="menuEmpty">当前菜单为空。</div>
+          <div class="split"></div>
+          <div class="notice">
+            <b>提示：</b>如果菜单显示为空，请点击上方的「恢复默认菜单」或在导入/导出中清空后刷新。
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="watermark">Designed by IRON</div>
+
+  <!-- Manage modal -->
+  <div class="modal-backdrop" id="manageModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
+      <div class="mhd">
+        <h3 id="manageTitle">管理菜单</h3>
+        <button class="btn ghost" id="btnCloseManage">关闭</button>
+      </div>
+      <div class="mbd">
+        <div class="notice" style="margin-bottom:10px;">
+          支持新增/编辑/删除；也可在「导入/导出」里批量操作。每条菜品包含：名称、餐型、口味、价位、备注、权重（越大越容易被抽中）。
+        </div>
+        <div class="form">
+          <div class="field full">
+            <label>菜名</label>
+            <input id="mName" type="text" placeholder="例如：番茄牛腩面" />
+          </div>
+          <div class="field">
+            <label>餐型</label>
+            <select id="mMeal">
+              <option value="lunch">午餐</option>
+              <option value="dinner">晚餐</option>
+              <option value="breakfast">早餐</option>
+              <option value="snack">加餐/宵夜</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>口味</label>
+            <select id="mTaste">
+              <option value="salty">咸香</option>
+              <option value="spicy">辣</option>
+              <option value="not_spicy">不辣</option>
+              <option value="sour">酸</option>
+              <option value="sweet">甜</option>
+              <option value="light">清淡</option>
+              <option value="bitter">苦/咖啡</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>价位</label>
+            <select id="mPrice">
+              <option value="budget">实惠</option>
+              <option value="mid">中等</option>
+              <option value="premium">加点预算</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>权重（1-10）</label>
+            <input id="mWeight" type="number" min="1" max="10" value="1" />
+          </div>
+          <div class="field full">
+            <label>备注（可写：不吃香菜/加辣/不加葱 等）</label>
+            <input id="mNote" type="text" placeholder="例如：不吃香菜" />
+          </div>
+          <div class="field full" style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; align-items:center; margin-top:4px;">
+            <button class="btn good" id="btnSaveItem">保存</button>
+            <button class="btn danger" id="btnDeleteItem">删除</button>
+            <button class="btn" id="btnNewItem">新建</button>
+          </div>
+        </div>
+        <div class="mini" id="manageInfo"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import/Export modal -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <div class="mhd">
+        <h3 id="importTitle">导入 / 导出（JSON）</h3>
+        <button class="btn ghost" id="btnCloseImport">关闭</button>
+      </div>
+      <div class="mbd">
+        <div class="notice" style="margin-bottom:10px;">
+          你可以导出当前菜单为JSON，复制到其它档口/设备后再导入。导入会覆盖当前菜单（可先导出备份）。
+        </div>
+        <div class="form">
+          <div class="field full">
+            <label>JSON内容</label>
+            <textarea id="jsonBox" spellcheck="false" placeholder='粘贴JSON，例如：{"version":1,"items":[...]} 或直接粘贴 items 数组 [...]'></textarea>
+          </div>
+          <div class="field full" style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end">
+            <button class="btn" id="btnExport">导出到文本框</button>
+            <button class="btn good" id="btnImport">从文本框导入</button>
+            <button class="btn danger" id="btnWipe">清空菜单</button>
+          </div>
+        </div>
+        <div class="mini">提示：若只粘贴数组，会自动包一层；字段可选：id,name,meal,taste,price,note,weight,fav</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "what_to_eat_stall_v1";
+    const HISTORY_KEY = "what_to_eat_history_v1";
+
+    /** @type {{version:number, items:Array<any>}} */
+    let db = { version: 1, items: [] };
+    let history = [];
+
+    let editingId = null;
+    let currentPickId = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    const dict = {
+      meal: {
+        breakfast: "早餐",
+        lunch: "午餐",
+        dinner: "晚餐",
+        snack: "加餐/宵夜"
+      },
+      taste: {
+        spicy: "辣",
+        not_spicy: "不辣",
+        sweet: "甜",
+        salty: "咸香",
+        sour: "酸",
+        light: "清淡",
+        bitter: "苦/咖啡"
+      },
+      price: {
+        budget: "实惠",
+        mid: "中等",
+        premium: "加点预算"
+      }
+    };
+
+    function uid(){
+      return Math.random().toString(16).slice(2) + Date.now().toString(16);
+    }
+
+    function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+    function toast(msg){
+      const el = $("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.style.display = "none", 1800);
+    }
+
+    function save(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+    function saveHistory(){
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    }
+    function load(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(raw){
+          const parsed = JSON.parse(raw);
+          if(parsed && typeof parsed === "object"){
+            db = { version: 1, items: Array.isArray(parsed.items) ? parsed.items : [] };
+          }
+        }
+      }catch(e){}
+      try{
+        const rawH = localStorage.getItem(HISTORY_KEY);
+        if(rawH){
+          const parsedH = JSON.parse(rawH);
+          if(Array.isArray(parsedH)) history = parsedH;
+        }
+      }catch(e){}
+    }
+
+    function normalizeItem(x){
+      const item = {
+        id: (x && x.id) ? String(x.id) : uid(),
+        name: (x && x.name) ? String(x.name).trim() : "",
+        meal: (x && x.meal) ? String(x.meal) : "lunch",
+        taste: (x && x.taste) ? String(x.taste) : "salty",
+        price: (x && x.price) ? String(x.price) : "mid",
+        note: (x && x.note) ? String(x.note) : "",
+        weight: clamp(parseInt((x && x.weight) ?? 1, 10) || 1, 1, 10),
+        fav: !!(x && x.fav)
+      };
+      if(!item.name) return null;
+      if(!dict.meal[item.meal]) item.meal = "lunch";
+      if(!dict.taste[item.taste]) item.taste = "salty";
+      if(!dict.price[item.price]) item.price = "mid";
+      return item;
+    }
+
+    function seed(){
+      // 这里替换成了你提供的完整菜单数据
+      const demo = [
+        { "id": "c3_zzsb_001", "name": "(C3) 至尊烧腊", "meal": "lunch", "taste": "salty", "price": "mid", "note": "例汤", "weight": 5, "fav": true },
+        { "id": "t1_yy_002", "name": "(T1) 优羽", "meal": "snack", "taste": "light", "price": "mid", "note": "少糖", "weight": 5, "fav": true },
+        { "id": "a2_lcng_003", "name": "(A2) 老广牛杂", "meal": "lunch", "taste": "salty", "price": "mid", "note": "多萝卜", "weight": 5, "fav": true },
+        { "id": "b4_xyh_004", "name": "(B4) 湘粤会", "meal": "dinner", "taste": "spicy", "price": "mid", "note": "微辣", "weight": 4, "fav": false },
+        { "id": "b5_wyf_005", "name": "(B5) 悟一粉", "meal": "lunch", "taste": "salty", "price": "budget", "note": "加卤蛋", "weight": 4, "fav": false },
+        { "id": "d_zljb_006", "name": "(D) 杂粮煎饼", "meal": "breakfast", "taste": "salty", "price": "budget", "note": "加脆饼", "weight": 4, "fav": false },
+        { "id": "b2_ahmm_fj_007", "name": "(B2) 阿辉妈妈[福建]", "meal": "lunch", "taste": "light", "price": "mid", "note": "清淡点", "weight": 4, "fav": false },
+        { "id": "b5_jgagd_008", "name": "(B5) 荆州公安锅盔", "meal": "snack", "taste": "salty", "price": "budget", "note": "梅干菜味", "weight": 4, "fav": false },
+        { "id": "b2_xmmm_gd_009", "name": "(B2) 小明妈妈[广东]", "meal": "lunch", "taste": "light", "price": "mid", "note": "少油", "weight": 4, "fav": false },
+        { "id": "b5_dcxz_010", "name": "(B5) 大厨小灶", "meal": "dinner", "taste": "salty", "price": "mid", "note": "正常辣", "weight": 4, "fav": false },
+        { "id": "c2_sww_011", "name": "(C2) 赛百味", "meal": "lunch", "taste": "light", "price": "mid", "note": "蜂蜜芥末酱", "weight": 4, "fav": false },
+        { "id": "b1_gyct_012", "name": "(B1) 港盈茶餐厅", "meal": "lunch", "taste": "salty", "price": "mid", "note": "冻柠茶少冰", "weight": 4, "fav": false },
+        { "id": "b5_nfxz_013", "name": "(B5) 暖釜小煮", "meal": "dinner", "taste": "salty", "price": "mid", "note": "加肥牛", "weight": 4, "fav": false },
+        { "id": "b3_cjss_014", "name": "(B3) 苍井寿司", "meal": "lunch", "taste": "light", "price": "mid", "note": "多芥末", "weight": 4, "fav": false },
+        { "id": "b2_xmmm_xj_015", "name": "(B2) 小马妈妈[新疆]", "meal": "lunch", "taste": "salty", "price": "mid", "note": "大盘鸡", "weight": 4, "fav": false },
+        { "id": "t1_ctj_016", "name": "(T1) 侧田家", "meal": "snack", "taste": "sweet", "price": "mid", "note": "抹茶味", "weight": 4, "fav": false },
+        { "id": "t2_paix_017", "name": "(T2) PAIX COFFEE", "meal": "snack", "taste": "bitter", "price": "mid", "note": "拿铁无糖", "weight": 4, "fav": false },
+        { "id": "b2_bdmm_ah_018", "name": "(B2) 北大妈妈[安徽]", "meal": "lunch", "taste": "salty", "price": "budget", "note": "板面", "weight": 4, "fav": false },
+        { "id": "b2_xpmm_gx_019", "name": "(B2) 小潘妈妈[广西]", "meal": "lunch", "taste": "sour", "price": "budget", "note": "螺蛳粉加辣", "weight": 4, "fav": false },
+        { "id": "b5_nwmf_020", "name": "(B5) 牛王面坊", "meal": "lunch", "taste": "salty", "price": "budget", "note": "牛肉面", "weight": 4, "fav": false },
+        { "id": "b2_hhmm_jx_021", "name": "(B2) 华华妈妈[江西]", "meal": "lunch", "taste": "spicy", "price": "budget", "note": "瓦罐汤", "weight": 4, "fav": false },
+        { "id": "b4_lbjky_022", "name": "(B4) 老北京烤鸭", "meal": "dinner", "taste": "salty", "price": "mid", "note": "多葱丝", "weight": 3, "fav": false },
+        { "id": "b2_ywmm_sc_023", "name": "(B2) 粤弯妈妈[四川]", "meal": "lunch", "taste": "spicy", "price": "mid", "note": "麻婆豆腐", "weight": 3, "fav": false },
+        { "id": "c3_jm_024", "name": "(C3) 见面", "meal": "lunch", "taste": "salty", "price": "budget", "note": "宽面", "weight": 3, "fav": false },
+        { "id": "b2_xzmm_hn_025", "name": "(B2) 湘崽妈妈[湖南]", "meal": "lunch", "taste": "spicy", "price": "mid", "note": "小炒肉", "weight": 3, "fav": false },
+        { "id": "d_cgd_026", "name": "(D) 闯关东", "meal": "dinner", "taste": "salty", "price": "mid", "note": "锅包肉", "weight": 3, "fav": false },
+        { "id": "b3_wfmj_027", "name": "(B3) 伍福面家", "meal": "lunch", "taste": "salty", "price": "budget", "note": "云吞面", "weight": 3, "fav": false },
+        { "id": "b1_ygf_028", "name": "(B1) 杨国福", "meal": "lunch", "taste": "spicy", "price": "mid", "note": "麻辣烫", "weight": 3, "fav": false },
+        { "id": "d_sjb_029", "name": "(D) 生煎包", "meal": "breakfast", "taste": "salty", "price": "budget", "note": "小心烫口", "weight": 3, "fav": false },
+        { "id": "c2_czf_030", "name": "(C2) 陈祖父", "meal": "lunch", "taste": "salty", "price": "mid", "note": "卤肉饭", "weight": 3, "fav": false },
+        { "id": "b2_qbmm_hn_031", "name": "(B2) 晴宝妈妈[河南]", "meal": "lunch", "taste": "salty", "price": "budget", "note": "烩面", "weight": 3, "fav": false },
+        { "id": "b3_yysxf_032", "name": "(B3) 渝悦少水粉", "meal": "lunch", "taste": "spicy", "price": "budget", "note": "加酸豆角", "weight": 3, "fav": false },
+        { "id": "b5_gmxsh_033", "name": "(B5) 盖码先生", "meal": "lunch", "taste": "salty", "price": "mid", "note": "青椒炒肉盖码", "weight": 3, "fav": false },
+        { "id": "b5_hwyjs_034", "name": "(B5) 湖味研究所", "meal": "snack", "taste": "sweet", "price": "mid", "note": "甜品", "weight": 3, "fav": false },
+        { "id": "b1_clsl_035", "name": "(B1) 创膳烧腊", "meal": "lunch", "taste": "salty", "price": "mid", "note": "叉烧饭", "weight": 3, "fav": false },
+        { "id": "c1_lj_036", "name": "(C1) 六饺", "meal": "lunch", "taste": "salty", "price": "budget", "note": "玉米猪肉饺", "weight": 3, "fav": false },
+        { "id": "c3_mycz_037", "name": "(C3) MY川灶", "meal": "dinner", "taste": "spicy", "price": "mid", "note": "水煮鱼", "weight": 3, "fav": false },
+        { "id": "c2_cml_038", "name": "(C2) 蔡明纬", "meal": "breakfast", "taste": "salty", "price": "budget", "note": "热干面", "weight": 3, "fav": false },
+        { "id": "d_ujnr_039", "name": "(D) U家牛肉饭", "meal": "lunch", "taste": "salty", "price": "mid", "note": "肥牛饭", "weight": 3, "fav": false },
+        { "id": "c1_xjgz_040", "name": "(C1) 熊记鸡粥", "meal": "breakfast", "taste": "light", "price": "budget", "note": "滑鸡粥", "weight": 3, "fav": false },
+        { "id": "b4_yjbf_041", "name": "(B4) 擂椒拌饭", "meal": "lunch", "taste": "spicy", "price": "budget", "note": "微辣", "weight": 3, "fav": false },
+        { "id": "b4_hnxc_042", "name": "(B4) 湖南小碗菜", "meal": "lunch", "taste": "spicy", "price": "budget", "note": "蒸蛋", "weight": 3, "fav": false },
+        { "id": "d1_cn_043", "name": "(D1) 餐鸟", "meal": "lunch", "taste": "salty", "price": "mid", "note": "便当", "weight": 3, "fav": false },
+        { "id": "t2_rxkf_044", "name": "(T2) 瑞幸咖啡", "meal": "snack", "taste": "bitter", "price": "mid", "note": "生椰拿铁", "weight": 3, "fav": false },
+        { "id": "a1_zzc_045", "name": "(A1) 自助餐", "meal": "lunch", "taste": "salty", "price": "mid", "note": "多拿水果", "weight": 3, "fav": false },
+        { "id": "a2_mzyd_046", "name": "(A2) 梅州腌面", "meal": "breakfast", "taste": "salty", "price": "budget", "note": "配三及第汤", "weight": 3, "fav": false },
+        { "id": "c3_utbs_047", "name": "(C3) U滋板烧", "meal": "lunch", "taste": "salty", "price": "mid", "note": "铁板鸡扒", "weight": 2, "fav": false },
+        { "id": "c1_kdj_048", "name": "(C1) 肯德基", "meal": "snack", "taste": "salty", "price": "mid", "note": "吮指原味鸡", "weight": 2, "fav": false },
+        { "id": "b1_cxgl_049", "name": "(B1) 陈香贵兰州牛肉面", "meal": "lunch", "taste": "salty", "price": "mid", "note": "毛细", "weight": 2, "fav": false },
+        { "id": "c3_wmmz_050", "name": "(C3) 无梦徽州", "meal": "dinner", "taste": "salty", "price": "mid", "note": "臭鳜鱼", "weight": 2, "fav": false },
+        { "id": "c3_bzg_051", "name": "(C3) 煲掌柜", "meal": "lunch", "taste": "salty", "price": "mid", "note": "煲仔饭", "weight": 2, "fav": false },
+        { "id": "c2_hsx_052", "name": "(C2) 禾师兄", "meal": "lunch", "taste": "salty", "price": "budget", "note": "快餐", "weight": 2, "fav": false },
+        { "id": "b5_bxh_053", "name": "(B5) 煲小侯", "meal": "lunch", "taste": "salty", "price": "mid", "note": "鸡公煲", "weight": 2, "fav": false }
+      ];
+      db.items = demo.map(normalizeItem).filter(Boolean);
+      save();
+      renderAll();
+    }
+
+    function resetPickUI(){
+      currentPickId = null;
+      $("pickTitle").textContent = "点「来一个」开始";
+      $("pickMeta").innerHTML = "";
+      $("pickHint").textContent = "";
+    }
+
+    function getFilters(){
+      return {
+        meal: $("fMeal").value,
+        taste: $("fTaste").value,
+        price: $("fPrice").value,
+        keyword: $("fKeyword").value.trim(),
+        onlyFav: $("fOnlyFav").value === "1"
+      };
+    }
+
+    function applyFilters(items, f){
+      return items.filter(it => {
+        if(f.onlyFav && !it.fav) return false;
+        if(f.meal && it.meal !== f.meal) return false;
+        if(f.taste && it.taste !== f.taste) return false;
+        if(f.price && it.price !== f.price) return false;
+        if(f.keyword){
+          const k = f.keyword.toLowerCase();
+          const hay = (it.name + " " + (it.note || "")).toLowerCase();
+          if(!hay.includes(k)) return false;
+        }
+        return true;
+      });
+    }
+
+    function weightedPick(items){
+      const pool = [];
+      for(const it of items){
+        const w = clamp(parseInt(it.weight,10)||1,1,10);
+        pool.push([it, w]);
+      }
+      const total = pool.reduce((s, [_,w]) => s + w, 0);
+      if(total <= 0) return null;
+      let r = Math.random() * total;
+      for(const [it, w] of pool){
+        r -= w;
+        if(r <= 0) return it;
+      }
+      return pool[pool.length-1][0];
+    }
+
+    function formatMeta(it){
+      const meta = [];
+      meta.push({cls:"meal", label: dict.meal[it.meal], dot:"meal"});
+      meta.push({cls:"spice", label: dict.taste[it.taste], dot:"spice"});
+      meta.push({cls:"price", label: dict.price[it.price], dot:"price"});
+      meta.push({cls:"time", label: "权重 " + it.weight, dot:"time"});
+      if(it.fav) meta.push({cls:"", label: "已收藏", dot:""});
+      return meta;
+    }
+
+    function renderPick(it){
+      currentPickId = it ? it.id : null;
+      if(!it){
+        $("pickTitle").textContent = "没有匹配的菜品";
+        $("pickMeta").innerHTML = "";
+        $("pickHint").textContent = "请调整筛选条件，或先添加/导入菜单。";
+        return;
+      }
+      $("pickTitle").textContent = it.name;
+      const meta = formatMeta(it);
+      $("pickMeta").innerHTML = meta.map(m => {
+        const dotCls = m.dot ? `dot` : `dot`;
+        const extra = m.dot ? ` ${m.dot}` : "";
+        return `<span class="tag ${m.cls}">
+          <span class="${dotCls}"></span><span>${escapeHtml(m.label)}</span>
+        </span>`;
+      }).join("");
+
+      const hint = [];
+      if(it.note) hint.push("备注：" + it.note);
+      hint.push("本次从当前筛选范围中随机抽取（考虑权重）。");
+      $("pickHint").textContent = hint.join(" · ");
+
+      pushHistory(it);
+    }
+
+    function pushHistory(it){
+      const entry = {
+        id: it.id,
+        name: it.name,
+        ts: Date.now()
+      };
+      history.unshift(entry);
+      history = history.slice(0, 10);
+      saveHistory();
+      renderHistory();
+    }
+
+    function renderHistory(){
+      const list = $("historyList");
+      list.innerHTML = "";
+      $("historyEmpty").style.display = history.length ? "none" : "block";
+      for(const h of history){
+        const it = db.items.find(x => x.id === h.id);
+        const when = new Date(h.ts);
+        const t = when.toLocaleString();
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <div class="left">
+            <p class="name">${escapeHtml(h.name)}</p>
+            <p class="sub"><span class="pill">${escapeHtml(t)}</span></p>
+          </div>
+          <div class="right">
+            <button class="iconbtn" data-act="repick" title="再次推荐">再来</button>
+            <button class="iconbtn star" data-act="fav" title="收藏/取消收藏">收藏</button>
+          </div>
+        `;
+        row.querySelector('[data-act="repick"]').onclick = () => {
+          if(it) renderPick(it);
+          else toast("该条目已被删除");
+        };
+        row.querySelector('[data-act="fav"]').onclick = () => {
+          if(!it) return toast("该条目已被删除");
+          it.fav = !it.fav;
+          save();
+          toast(it.fav ? "已收藏" : "已取消收藏");
+          renderAll();
+        };
+        list.appendChild(row);
+      }
+    }
+
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function renderMenu(){
+      const list = $("menuList");
+      list.innerHTML = "";
+
+      const f = getFilters();
+      const filtered = applyFilters(db.items, f);
+
+      $("menuEmpty").style.display = filtered.length ? "none" : "block";
+      $("filterStats").textContent = `当前匹配：${filtered.length} / 总数：${db.items.length}（收藏：${db.items.filter(x=>x.fav).length}）`;
+
+      for(const it of filtered){
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <div class="left">
+            <p class="name">${escapeHtml(it.name)}</p>
+            <p class="sub">
+              <span class="pill">${escapeHtml(dict.meal[it.meal])}</span>
+              <span class="pill">${escapeHtml(dict.taste[it.taste])}</span>
+              <span class="pill">${escapeHtml(dict.price[it.price])}</span>
+              <span class="pill">w=${escapeHtml(it.weight)}</span>
+              ${it.note ? `<span class="pill">${escapeHtml(it.note)}</span>` : ""}
+              ${it.fav ? `<span class="pill">★</span>` : ""}
+            </p>
+          </div>
+          <div class="right">
+            <button class="iconbtn" data-act="pick">选它</button>
+            <button class="iconbtn star" data-act="fav">${it.fav ? "已收藏" : "收藏"}</button>
+            <button class="iconbtn edit" data-act="edit">编辑</button>
+            <button class="iconbtn del" data-act="del">删除</button>
+          </div>
+        `;
+        row.querySelector('[data-act="pick"]').onclick = () => renderPick(it);
+        row.querySelector('[data-act="fav"]').onclick = () => {
+          it.fav = !it.fav;
+          save();
+          toast(it.fav ? "已收藏" : "已取消收藏");
+          renderAll();
+        };
+        row.querySelector('[data-act="edit"]').onclick = () => openManage(it.id);
+        row.querySelector('[data-act="del"]').onclick = () => {
+          if(confirm(`确认删除「${it.name}」？`)){
+            db.items = db.items.filter(x => x.id !== it.id);
+            save();
+            if(currentPickId === it.id) resetPickUI();
+            toast("已删除");
+            renderAll();
+          }
+        };
+        list.appendChild(row);
+      }
+    }
+
+    function renderAll(){
+      renderMenu();
+      renderHistory();
+      if(currentPickId){
+        const it = db.items.find(x => x.id === currentPickId);
+        if(it) renderPickWithoutHistory(it);
+        else resetPickUI();
+      }
+    }
+
+    function renderPickWithoutHistory(it){
+      currentPickId = it.id;
+      $("pickTitle").textContent = it.name;
+      const meta = formatMeta(it);
+      $("pickMeta").innerHTML = meta.map(m => {
+        return `<span class="tag ${m.cls}">
+          <span class="dot"></span><span>${escapeHtml(m.label)}</span>
+        </span>`;
+      }).join("");
+      const hint = [];
+      if(it.note) hint.push("备注：" + it.note);
+      hint.push("本次从当前筛选范围中随机抽取（考虑权重）。");
+      $("pickHint").textContent = hint.join(" · ");
+    }
+
+    function doPick(){
+      const f = getFilters();
+      const filtered = applyFilters(db.items, f);
+      if(!filtered.length){
+        renderPick(null);
+        return;
+      }
+      const it = weightedPick(filtered);
+      renderPick(it);
+    }
+
+    function openBackdrop(id){
+      const el = $(id);
+      el.style.display = "flex";
+      el.onclick = (e) => { if(e.target === el) closeBackdrop(id); };
+      document.body.style.overflow = "hidden";
+    }
+    function closeBackdrop(id){
+      const el = $(id);
+      el.style.display = "none";
+      el.onclick = null;
+      document.body.style.overflow = "";
+    }
+
+    function openManage(id){
+      openBackdrop("manageModal");
+      const it = id ? db.items.find(x => x.id === id) : null;
+      editingId = it ? it.id : null;
+      $("manageInfo").textContent = editingId ? `正在编辑：${it.name}` : "新建菜品";
+      $("btnDeleteItem").style.display = editingId ? "inline-flex" : "none";
+
+      $("mName").value = it ? it.name : "";
+      $("mMeal").value = it ? it.meal : "lunch";
+      $("mTaste").value = it ? it.taste : "salty";
+      $("mPrice").value = it ? it.price : "mid";
+      $("mWeight").value = it ? it.weight : 1;
+      $("mNote").value = it ? (it.note||"") : "";
+
+      setTimeout(() => $("mName").focus(), 50);
+    }
+
+    function saveManage(){
+      const raw = {
+        id: editingId || uid(),
+        name: $("mName").value.trim(),
+        meal: $("mMeal").value,
+        taste: $("mTaste").value,
+        price: $("mPrice").value,
+        weight: $("mWeight").value,
+        note: $("mNote").value.trim()
+      };
+      const it = normalizeItem(raw);
+      if(!it){
+        toast("菜名不能为空");
+        $("mName").focus();
+        return;
+      }
+      if(editingId){
+        const idx = db.items.findIndex(x => x.id === editingId);
+        if(idx >= 0){
+          it.fav = !!db.items[idx].fav;
+          db.items[idx] = it;
+        }
+        toast("已保存修改");
+      }else{
+        db.items.unshift(it);
+        toast("已新增菜品");
+      }
+      save();
+      renderAll();
+      openManage(it.id); // keep open for continuous edits
+    }
+
+    function deleteManage(){
+      if(!editingId) return;
+      const it = db.items.find(x => x.id === editingId);
+      if(!it) return;
+      if(confirm(`确认删除「${it.name}」？`)){
+        db.items = db.items.filter(x => x.id !== editingId);
+        save();
+        toast("已删除");
+        editingId = null;
+        closeBackdrop("manageModal");
+        if(currentPickId === it.id) resetPickUI();
+        renderAll();
+      }
+    }
+
+    function exportJSON(){
+      const payload = { version: 1, items: db.items };
+      $("jsonBox").value = JSON.stringify(payload, null, 2);
+      toast("已导出到文本框");
+    }
+
+    function importJSON(){
+      const text = $("jsonBox").value.trim();
+      if(!text) return toast("文本框为空");
+      let parsed;
+      try{
+        parsed = JSON.parse(text);
+      }catch(e){
+        return toast("JSON解析失败");
+      }
+      let items = null;
+      if(Array.isArray(parsed)) items = parsed;
+      else if(parsed && typeof parsed === "object" && Array.isArray(parsed.items)) items = parsed.items;
+      else return toast("JSON结构不正确");
+
+      const normalized = items.map(normalizeItem).filter(Boolean);
+      if(!normalized.length) return toast("没有可导入的有效条目");
+
+      db.items = normalized;
+      save();
+      toast(`导入完成：${normalized.length}条`);
+      renderAll();
+    }
+
+    function wipeMenu(){
+      if(confirm("确认清空菜单？该操作不可恢复（可先导出备份）。")){
+        db.items = [];
+        save();
+        resetPickUI();
+        toast("已清空菜单");
+        renderAll();
+      }
+    }
+
+    function quickAdd(){
+      openManage(null);
+    }
+
+    function resetFilters(){
+      $("fMeal").value = "";
+      $("fTaste").value = "";
+      $("fPrice").value = "";
+      $("fKeyword").value = "";
+      $("fOnlyFav").value = "0";
+      renderMenu();
+      toast("已重置筛选");
+    }
+
+    function copyCurrent(){
+      const it = currentPickId ? db.items.find(x=>x.id===currentPickId) : null;
+      if(!it) return toast("暂无可复制内容");
+      const text = `今天吃：${it.name}${it.note ? "（" + it.note + "）" : ""}`;
+      navigator.clipboard?.writeText(text).then(()=>{
+        toast("已复制");
+      }).catch(()=>{
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try{ document.execCommand("copy"); toast("已复制"); }
+        catch(e){ toast("复制失败"); }
+        finally{ ta.remove(); }
+      });
+    }
+
+    function favCurrent(){
+      const it = currentPickId ? db.items.find(x=>x.id===currentPickId) : null;
+      if(!it) return toast("暂无推荐菜品");
+      it.fav = !it.fav;
+      save();
+      toast(it.fav ? "已收藏" : "已取消收藏");
+      renderAll();
+    }
+
+    function clearHistory(){
+      if(!history.length) return toast("历史为空");
+      if(confirm("确认清空历史记录？")){
+        history = [];
+        saveHistory();
+        renderHistory();
+        toast("已清空历史");
+      }
+    }
+
+    // wire up
+    function init(){
+      load();
+      
+      // === 自动填充逻辑 ===
+      // 如果本地没有数据，自动载入默认菜单
+      if(db.items.length === 0){
+        seed();
+      }
+      // =================
+
+      renderAll();
+
+      $("btnPick").onclick = doPick;
+      $("btnRePick").onclick = doPick;
+      $("btnResetFilters").onclick = resetFilters;
+      $("btnCopy").onclick = copyCurrent;
+      $("btnFavCurrent").onclick = favCurrent;
+
+      $("btnOpenManage").onclick = () => openManage(null);
+      $("btnCloseManage").onclick = () => closeBackdrop("manageModal");
+      $("btnSaveItem").onclick = saveManage;
+      $("btnDeleteItem").onclick = deleteManage;
+      $("btnNewItem").onclick = () => openManage(null);
+
+      $("btnOpenImport").onclick = () => openBackdrop("importModal");
+      $("btnCloseImport").onclick = () => closeBackdrop("importModal");
+      $("btnExport").onclick = exportJSON;
+      $("btnImport").onclick = importJSON;
+      $("btnWipe").onclick = wipeMenu;
+
+      $("btnQuickAdd").onclick = quickAdd;
+      $("btnSeed").onclick = () => {
+        if(confirm("确定要恢复默认菜单吗？这将覆盖当前所有数据！")){
+          seed();
+          toast("已恢复默认菜单");
+        }
+      };
+
+      $("btnClearHistory").onclick = clearHistory;
+
+      // filter changes
+      for(const id of ["fMeal","fTaste","fPrice","fOnlyFav"]){
+        $(id).addEventListener("change", () => renderMenu());
+      }
+      $("fKeyword").addEventListener("input", () => renderMenu());
+
+      // keyboard shortcuts
+      window.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        const typing = ["input","textarea","select"].includes(tag);
+        if(typing) return;
+
+        if(e.key === "r" || e.key === "R"){
+          e.preventDefault();
+          doPick();
+        }else if(e.key === "f" || e.key === "F"){
+          e.preventDefault();
+          favCurrent();
+        }else if(e.key === "Escape"){
+          closeBackdrop("manageModal");
+          closeBackdrop("importModal");
+        }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
+
